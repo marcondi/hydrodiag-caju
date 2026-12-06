@@ -1,0 +1,9 @@
+{
+  "description": "A diagnostic system for hydroelectric power plants (PCH/UHE) that uploads electrical diagrams, analyzes supervisory alarms, and guides multimeter testing and fault correction.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "HydroDiag AI",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "hydrodiag-ai"
+}

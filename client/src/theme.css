@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --font-sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* HydroDiag AI is a fixed industrial dark console (control-room terminal):
+   the palette does not follow the OS light/dark setting. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0f14;
+  --surface: #101820;
+  --surface-alt: #16212c;
+  --text: #dbe7ef;
+  --dim: #7d93a5;
+  --border: #22303d;
+  --accent: #22d3ee;
+  --accent-dim: #155e6b;
+  --warn: #f5b83d;
+  --fault: #f0564a;
+  --ok: #3ecf8e;
+  --radius: 6px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea {
+    min-height: 2.25rem;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Markdown diagnosis report */
+.md-report {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+.md-report h1, .md-report h2, .md-report h3, .md-report h4 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: #eef6fb;
+  margin: 1.1em 0 0.45em;
+  line-height: 1.3;
+}
+.md-report h1 { font-size: 1.25rem; }
+.md-report h2 { font-size: 1.12rem; }
+.md-report h3 { font-size: 1rem; }
+.md-report p { margin: 0.5em 0; }
+.md-report ul, .md-report ol { margin: 0.5em 0 0.5em 1.25em; }
+.md-report ul { list-style: disc; }
+.md-report ol { list-style: decimal; }
+.md-report li { margin: 0.3em 0; }
+.md-report strong { color: #ffffff; font-weight: 700; }
+.md-report code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05em 0.35em;
+  color: var(--accent);
+}
+.md-report pre {
+  background: #0c141b;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75em 1em;
+  overflow-x: auto;
+  margin: 0.7em 0;
+}
+.md-report pre code { background: transparent; border: none; padding: 0; color: var(--text); }
+.md-report table {
+  border-collapse: collapse;
+  margin: 0.7em 0;
+  font-size: 0.92em;
+  display: block;
+  overflow-x: auto;
+}
+.md-report th, .md-report td {
+  border: 1px solid var(--border);
+  padding: 0.4em 0.6em;
+  text-align: left;
+}
+.md-report th { background: var(--surface-alt); font-family: var(--font-mono); font-size: 0.85em; }
+.md-report blockquote {
+  border-left: 3px solid var(--warn);
+  padding-left: 0.9em;
+  margin: 0.7em 0;
+  color: var(--dim);
+}
+.md-report hr { border: none; border-top: 1px solid var(--border); margin: 1em 0; }
+.md-report a { color: var(--accent); text-decoration: underline; }
