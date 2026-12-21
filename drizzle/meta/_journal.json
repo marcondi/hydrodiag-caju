@@ -22,6 +22,48 @@
       "when": 1796471225311,
       "tag": "0003_add_chat_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796657787018,
+      "tag": "0004_add_document_readings",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796658821567,
+      "tag": "0005_add_document_reading_stages",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796667187549,
+      "tag": "0006_background_reading_jobs_and_document_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796736928076,
+      "tag": "0007_add_document_page_images_and_backfill_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797869770540,
+      "tag": "0008_add_document_content_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797871087593,
+      "tag": "0009_add_document_page_annotations",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,44 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 @import "tailwindcss-safe-area";
+
+/* Self-hosted fonts (2026-12-08): Archivo + JetBrains Mono live in
+   ./fonts/ as variable woff2 (latin + latin-ext, so pt-BR accents
+   render), bundled by the build — no Google Fonts request at runtime.
+   The audit environment failed fonts.googleapis.com with
+   ERR_SOCKS_CONNECTION_FAILED and fell back to system fonts; in the
+   field without internet the same would happen. */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 @theme {
   --text-xs: 12px;
@@ -18,38 +56,116 @@
   --text-3xl: 30px;
   --text-3xl--line-height: 36px;
   --font-sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* HydroDiag AI is a fixed industrial dark console (control-room terminal):
-   the palette does not follow the OS light/dark setting. */
+   the palette does not follow the OS light/dark setting.
+   Named design tokens (never a stray hex in the components):
+     tinta   #070D12 — page background
+     aço     #0E1620 — primary surface        (--surface)
+     painel  #14202D — raised surface / cards  (--surface-alt)
+     linha   #21374A — borders
+     corrente #22D3EE — the ONE electric accent (primary actions, links,
+                        active states, the verdict rule)
+     névoa   #8CA3B5 — secondary text          (--dim)
+     texto   #E6F0F6 — primary text
+   Âmbar (--warn) is semantic only (alerts); --fault/--ok are status only. */
 :root {
   color-scheme: dark;
-  --bg: #0a0f14;
-  --surface: #101820;
-  --surface-alt: #16212c;
-  --text: #dbe7ef;
-  --dim: #7d93a5;
-  --border: #22303d;
+  --bg: #070d12;
+  --surface: #0e1620;
+  --surface-alt: #14202d;
+  --well: #0a1219;
+  --text: #e6f0f6;
+  --dim: #8ca3b5;
+  --border: #21374a;
   --accent: #22d3ee;
+  --on-accent: #062830;
   --accent-dim: #155e6b;
+  --accent-soft: #0d2b33;
+  --accent-bright: #67e8f9;
+  --placeholder: #6e8ca0;
   --warn: #f5b83d;
+  --warn-soft: #1d1808;
+  --warn-dim: #4a3a10;
   --fault: #f0564a;
   --ok: #3ecf8e;
-  --radius: 6px;
+  --radius: 8px;
+  --radius-sm: 4px;
   --space-surface: var(--surface);
   --space-surface-alt: var(--surface-alt);
   --space-muted: var(--dim);
   --space-border: var(--border);
   --space-accent: var(--accent);
+  /* Motion system (v39 redesign — motion_design + gsap_animation):
+     one personality archetype, "instrumento de precisão": everything
+     moves like a well-damped gauge needle — entries decelerate
+     (--ease-out, cubic-bezier(0.22, 1, 0.36, 1) ≈ GSAP power3.out),
+     exits accelerate (--ease-in), in-screen moves ease both ends
+     (--ease-inout). Durations follow the element table: buttons
+     120–180 ms (--dur-press/--dur-ui), panels/modals 300–400 ms
+     (--dur-panel). Never linear for spatial movement; the only linear
+     loop is the progress scan sweep, which is a light, not a move. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-press: 150ms;
+  --dur-ui: 180ms;
+  --dur-panel: 350ms;
 }
 
 @layer base {
-  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea {
-    min-height: 2.25rem;
+  button, [role="button"], summary {
+    min-height: 2.75rem;
+  }
+  /* Rodada 2, item 4: campos são alvos de toque — 44px reais. */
+  select, input:not([type="checkbox"], [type="radio"]), textarea {
+    min-height: 2.75rem;
   }
   body {
     font-family: var(--font-sans);
+    background: var(--bg);
+    /* The console sits on the drawing it reads: a faint engineering
+       grid (papel milimétrico) drawn from the linha token itself —
+       28px minor cells, 140px major lines — so the page background is
+       the caderno's own graph paper, kept quiet enough that panels
+       (solid aço) read as instruments laid over it. */
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--border) 16%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--border) 16%, transparent) 1px, transparent 1px),
+      linear-gradient(to right, color-mix(in srgb, var(--border) 30%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--border) 30%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px, 28px 28px, 140px 140px, 140px 140px;
+  }
+  /* Purposeful feedback only: short ease-out transitions on interactive
+     elements (hover/focus of buttons, fields and links), plus the
+     press layer — a button answers the finger with a 1.5% settle
+     (--dur-press), the tactile "click" of a panel key. */
+  a, button, input, textarea, select, summary, label {
+    transition-property: border-color, background-color, color, opacity, box-shadow, transform;
+    transition-duration: var(--dur-ui);
+    transition-timing-function: var(--ease-out);
+  }
+  button:not(:disabled):active {
+    transform: scale(0.985);
+    transition-duration: var(--dur-press);
+  }
+  /* Visible keyboard focus everywhere: 2px corrente outline, 2px offset.
+     (Fields that manage their own focus border keep it via utilities.) */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* No decorative motion: with reduced motion requested, every transition
+   and animation is off. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -60,7 +176,7 @@
   color: var(--text);
   overflow-wrap: break-word;
 }
-.md-report h1, .md-report h2, .md-report h3, .md-report h4 {
+.md-report h1, .md-report h3, .md-report h4 {
   font-family: var(--font-sans);
   font-weight: 700;
   color: #eef6fb;
@@ -68,8 +184,31 @@
   line-height: 1.3;
 }
 .md-report h1 { font-size: 1.25rem; }
-.md-report h2 { font-size: 1.12rem; }
-.md-report h3 { font-size: 1rem; }
+/* Section headings (h2) read as instrument labels: JetBrains Mono,
+   uppercase, wide tracking, on a painel band with a 1px linha border.
+   Direção A (2026-12-11): uppercase lives only here and in the Passo
+   1–3 headings; h3 subheadings are sentence case. */
+.md-report h2 {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.65em 0.85em;
+  margin: 1.5em 0 0.7em;
+  line-height: 1.45;
+}
+.md-report h2:first-child { margin-top: 0.2em; }
+.md-report h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.md-report h4 { font-size: 1rem; }
 .md-report p { margin: 0.5em 0; }
 .md-report ul, .md-report ol { margin: 0.5em 0 0.5em 1.25em; }
 .md-report ul { list-style: disc; }
@@ -86,7 +225,7 @@
   color: var(--accent);
 }
 .md-report pre {
-  background: #0c141b;
+  background: var(--well);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0.75em 1em;
@@ -114,4 +253,212 @@
   color: var(--dim);
 }
 .md-report hr { border: none; border-top: 1px solid var(--border); margin: 1em 0; }
-.md-report a { color: var(--accent); text-decoration: underline; }
+.md-report a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-dim);
+  text-underline-offset: 3px;
+}
+
+/* Folha (page) links inside a diagnosis — touch target (melhoria 6,
+   ui_ux_pro_max: alvos de toque ≥44px). A citation sits INSIDE a
+   sentence, so a real 44px-tall box would wreck the paragraph's line
+   rhythm: the link is an inline-flex box with min-height 44px and
+   10px of vertical padding, pulled back by equal negative margins —
+   the finger gets the full 44×(texto+12)px target while the text
+   flow keeps its original spacing. The subtle hover/focus wash sits
+   on that same expanded box, so the operator sees the target he is
+   about to tap. */
+.md-report a.folha-link,
+.folha-link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 6px;
+  margin: -10px -2px;
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+}
+.md-report a.folha-link:hover,
+.folha-link-btn:hover {
+  background: var(--accent-soft);
+}
+
+/* Citação ambígua (rodada 2, item 6): a mesma folha/página existe em
+   mais de um caderno da sessão, então o texto NÃO é link para um
+   destino chutado — é um botão âmbar sublinhado pontilhado, com o
+   mesmo alvo de 44px, que ao toque abre a escolha do caderno/página
+   antes de abrir a folha. */
+.folha-ambiguous-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 6px;
+  margin: -10px -2px;
+  border-radius: var(--radius-sm);
+  vertical-align: middle;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: var(--warn);
+  text-decoration: underline dotted;
+  text-decoration-color: var(--warn);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.folha-ambiguous-btn::after {
+  content: "⚠";
+  font-size: 0.72em;
+  margin-left: 0.25em;
+}
+.folha-ambiguous-btn:hover {
+  background: var(--warn-soft);
+}
+.folha-ambiguous-choices {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  vertical-align: middle;
+  margin: 2px 4px;
+}
+.folha-ambiguous-choice {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--warn-dim);
+  background: var(--warn-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 600;
+  cursor: pointer;
+}
+.folha-ambiguous-choice:hover {
+  border-color: var(--warn);
+}
+
+/* A folha link inside a diagnosis when the app runs in a blob:
+   document is a <button>, not an <a> — there is no href that could
+   ever resolve to a blob: URL (see folha.ts). It looks exactly like
+   the other links in the report (plus the 44px target above). */
+.folha-link-btn {
+  background: none;
+  border: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-dim);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* The diagnosis (TurnView) — the one place the console speaks loudly.
+   Section 1 (localização do defeito) becomes an instrument plate: the
+   coverage line ("Caderno lido integralmente — N páginas analisadas…")
+   reads as a mono dial in névoa, and the localização paragraph that
+   follows it sits on a painel plate under a 2px corrente rule, with the
+   FL code in mono and the verdict words in Archivo 800. Everything else
+   in the report stays quiet.
+   The classes are assigned by the `p` renderer in TurnView from
+   findReportMarks (report.ts) — by the paragraph's own line — never by
+   sibling position: the old `h2:first-of-type + p + p` selectors
+   assumed the coverage line always immediately precedes the verdict,
+   which the saved Markdown does not guarantee, so the plate styled the
+   wrong paragraph or nothing at all. Section 1's heading carries a
+   3px corrente bar so the five sections keep differentiated weight. */
+.diag-report > h2:first-of-type {
+  border-left: 3px solid var(--accent);
+}
+.diag-report .diag-coverage {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  color: var(--dim);
+}
+.diag-report .diag-verdict {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 0.9em 1em;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  /* Design 5: the verdict is the report's one loud moment, so it
+     ARRIVES like one — a soft 350 ms rise+fade (the panel duration
+     token) when the diagnosis card mounts. Transform/opacity only;
+     the global reduced-motion rule above disables it. */
+  animation: hd-verdict-in var(--dur-panel) var(--ease-out) both;
+}
+@keyframes hd-verdict-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.diag-report .diag-verdict strong {
+  font-size: 1.14em;
+  font-weight: 800;
+}
+.diag-report .diag-verdict a,
+.diag-report .diag-verdict code {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 1.08em;
+}
+
+/* Entrance + state motion (v39). Three layers per the motion system:
+   the hero action (a panel rising 10px with deceleration), the
+   secondary motion (fade of its contents, carried by the same tween),
+   and ambient life (the scan sweep on live progress bars). CSS owns the small, repeatable pieces — cards
+   that mount when data lands (diagnoses, chat messages, history
+   rows); GSAP owns the one orchestrated page entrance in App.tsx.
+   Everything here is transform/opacity only and dies under
+   prefers-reduced-motion (the global rule above). */
+@keyframes hd-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-rise {
+  animation: hd-rise var(--dur-panel) var(--ease-out) both;
+}
+/* A folha troca de página com um fade curto — a troca é um estado,
+   não um movimento espacial, então só opacidade (o overlay de
+   anotações, irmão da imagem, não participa). */
+@keyframes hd-fade {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+.anim-fade {
+  animation: hd-fade 220ms var(--ease-out) both;
+}
+@keyframes hd-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-pop {
+  animation: hd-pop 280ms var(--ease-out) both;
+}
+/* Ambient life on the live reading bar: a corrente light sweeps the
+   filled track while the server reads — position only, via a moving
+   highlight inside the fill (background-position, composited). */
+@keyframes hd-scan {
+  from { background-position: -120px 0; }
+  to { background-position: 240px 0; }
+}
+.progress-live {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0%,
+    color-mix(in srgb, #ffffff 38%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 120px 100%;
+  background-repeat: no-repeat;
+  animation: hd-scan 1.6s linear infinite;
+}
+/* Panel chrome: every console section carries a 1px corrente tick at
+   the left of its header rule — the console's signature detail,
+   applied through one class so all sections share it. */
+.section-tick {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
